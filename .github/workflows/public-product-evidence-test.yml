@@ -1,0 +1,128 @@
+name: One-off public product evidence retrieval
+on:
+  push:
+    branches: [public-document-bulk-test-20261201]
+    paths: ['.github/workflows/public-product-evidence-test.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: public-product-evidence-test-20261201
+  cancel-in-progress: true
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: public-corpus-leads
+          path: input
+          run-id: 46729667469
+          github-token: ${{ github.token }}
+      - name: Fetch product documents from the earlier public-only link corpus
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures as cf, hashlib, html.parser, json, re, time, urllib.request as ur, urllib.error as ue, urllib.parse as up, urllib.robotparser as rp
+          from pathlib import Path
+          from collections import deque
+          start=time.monotonic();deadline=start+365
+          input_bytes=Path("input/public-corpus.json").read_bytes()
+          if hashlib.sha256(input_bytes).hexdigest()!="c4e3f876366a23bd8edd93f1c1cb60cbe390a15c1a5e8e2668ddde803d100ff6":raise ValueError("Public input hash mismatch")
+          data=json.loads(input_bytes)
+          # Selection uses only public catalogue paths from the preceding independent crawl.
+          rules={
+            "sensirion.com":(r"^/products/catalog/[^/]*\d[^/]*$",112),
+            "www.bosch-sensortec.com":(r"^/en/products/.+\d[^/]*/?$",20),
+            "www.rohm.com":(r"-product$",40),
+            "www.microchip.com":(r"^/en-us/product/[^/]+$",30),
+            "www.nxp.com":(r"^/(?:docs/en/data-sheet/[^/]+\.pdf|products/[^/]*\d[^/]*)$",40),
+            "www.vishay.com":(r"^/(?:docs/\d+/[^/]+\.pdf|en/product/\d+/?)$",30),
+            "www.infineon.com":(r"^/(?:part/[^/]+|product-table/[^/]+)$",23)
+          }
+          exclude=re.compile(r"privacy|legal|cookie|login|careers|newsroom|investor|financial|safetycert|qualityflow|compliance|rohs|reach|productcoding|packaging|solder|testandreq|technical-support|product-selector|product-advisor|cross-reference",re.I)
+          ua="PublicCatalogResearch/1.0 (bounded documentation discovery)"
+          MAX_SINGLE=8000000;MAX_HOST=35000000
+          class NR(ur.HTTPRedirectHandler):
+              def redirect_request(self,*a,**k):return None
+          class Links(html.parser.HTMLParser):
+              def __init__(self):super().__init__();self.links=[];self.title=False;self.t=[]
+              def handle_starttag(self,tag,attrs):
+                  if tag=="title":self.title=True
+                  if tag=="a":
+                      for k,v in attrs:
+                          if k=="href" and v:self.links.append(v)
+              def handle_endtag(self,tag):
+                  if tag=="title":self.title=False
+              def handle_data(self,s):
+                  if self.title:self.t.append(s)
+          def one(r):
+              host=r["host"];pattern,limit=rules[host]
+              out={"host":host,"attempts":0,"bytes":0,"docs":[],"failures":[],"selected":0}
+              opener=ur.build_opener(NR());last=0;delay=1;robots=None
+              def safe(u):
+                  try:
+                      p=up.urlsplit(u);return p.scheme=="https" and p.hostname==host and p.port in (None,443) and not p.username and not p.password and not p.query and len(u)<1500
+                  except ValueError:return False
+              def get(url,is_robots=False):
+                  nonlocal last
+                  for _ in range(3):
+                      if time.monotonic()>deadline or out["attempts"]>=limit+30 or out["bytes"]>=MAX_HOST:raise RuntimeError("bounded budget reached")
+                      if not safe(url):raise RuntimeError("outside approved host")
+                      if not is_robots and (robots is None or not robots.can_fetch(ua,url)):raise RuntimeError("robots disallowed or unavailable")
+                      time.sleep(max(0,delay-(time.monotonic()-last)));last=time.monotonic();out["attempts"]+=1
+                      try:
+                          with opener.open(ur.Request(url,headers={"User-Agent":ua,"Accept":"text/html,application/pdf,text/plain,*/*;q=0.1"}),timeout=12) as response:
+                              budget=min(MAX_SINGLE,MAX_HOST-out["bytes"]);raw=response.read(budget+1);out["bytes"]+=len(raw)
+                              if len(raw)>budget:raise RuntimeError("document byte bound")
+                              return url,response.headers.get("Content-Type",""),raw
+                      except ue.HTTPError as e:
+                          if e.code in (301,302,303,307,308) and e.headers.get("Location"):url=up.urljoin(url,e.headers["Location"]);continue
+                          raise RuntimeError("HTTP "+str(e.code))
+                  raise RuntimeError("redirect bound")
+              try:
+                  _,_,raw=get("https://"+host+"/robots.txt",True);robots=rp.RobotFileParser();robots.parse(raw.decode("utf-8","replace").splitlines());delay=max(1,robots.crawl_delay(ua) or robots.crawl_delay("*") or 1)
+                  if delay>15:raise RuntimeError("crawl delay outside test budget")
+              except Exception as e:
+                  out["failures"].append({"url":"https://"+host+"/robots.txt","reason":str(e)[:200]});return out
+              public=sorted(set(u for u in r["links"] if safe(u) and re.search(pattern,up.urlsplit(u).path,re.I) and not exclude.search(u)))
+              # Even spacing through a public catalogue when the bounded run cannot cover all links.
+              chosen=public if len(public)<=limit else [public[(i*len(public))//limit] for i in range(limit)]
+              out["selected"]=len(chosen);q=deque(chosen);seen=set();pdf_added=0
+              folder=Path("evidence")/host;folder.mkdir(parents=True,exist_ok=True)
+              while q and time.monotonic()<deadline and out["attempts"]<limit+30 and out["bytes"]<MAX_HOST:
+                  req=q.popleft()
+                  if req in seen:continue
+                  seen.add(req)
+                  try:
+                      url,ctype,raw=get(req);sha=hashlib.sha256(raw).hexdigest()
+                      if raw.startswith(b"%PDF"):
+                          kind="pdf";title=""
+                      elif "html" in ctype:
+                          kind="html";p=Links();p.feed(raw.decode("utf-8","replace"));title=" ".join(p.t).strip()[:240]
+                          if re.search(r"access denied|not found|captcha|request blocked",title,re.I):raise RuntimeError("nonproduct error page")
+                          # Up to 20 linked technical PDFs per public host, only same-host and robots-permitted.
+                          for link in p.links:
+                              u=up.urldefrag(up.urljoin(url,link))[0]
+                              if pdf_added<20 and safe(u) and u.lower().endswith(".pdf") and re.search(r"data.?sheet|technical|/media/documents/|/docs/|product",u,re.I) and not exclude.search(u) and u not in seen and u not in q:
+                                  q.append(u);pdf_added+=1
+                      else:raise RuntimeError("not HTML or PDF")
+                      path=folder/(sha+"."+kind);path.write_bytes(raw)
+                      out["docs"].append({"requested":req,"url":url,"sha256":sha,"bytes":len(raw),"kind":kind,"title":title,"path":str(path)})
+                  except Exception as e:
+                      out["failures"].append({"url":req,"reason":str(e)[:200]})
+              return out
+          with cf.ThreadPoolExecutor(max_workers=6) as ex: results=list(ex.map(one,[r for r in data["results"] if r["host"] in rules]))
+          report={"scope":"Publicly accessible original OEM product material only; no private selections or credentials. Temporary artifact, not repository commits.","input_sha256":hashlib.sha256(input_bytes).hexdigest(),"seconds":round(time.monotonic()-start,2),"hosts":results}
+          Path("evidence/receipt.json").write_text(json.dumps(report,indent=2))
+          summary={"sites":len(results),"selected":sum(r["selected"] for r in results),"requests":sum(r["attempts"] for r in results),"documents":sum(len(r["docs"]) for r in results),"pdfs":sum(d["kind"]=="pdf" for r in results for d in r["docs"]),"unique_originals":len({d["sha256"] for r in results for d in r["docs"]}),"document_bytes":sum(d["bytes"] for r in results for d in r["docs"]),"failure_count":sum(len(r["failures"]) for r in results),"seconds":report["seconds"],"receipt_sha256":hashlib.sha256(Path("evidence/receipt.json").read_bytes()).hexdigest()}
+          print("PUBLIC_EVIDENCE_SUMMARY "+json.dumps(summary),flush=True)
+          Path("evidence/summary.json").write_text(json.dumps(summary,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-product-evidence
+          path: evidence/
+          retention-days: 1
+          if-no-files-found: error
