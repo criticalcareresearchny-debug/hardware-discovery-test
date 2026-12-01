@@ -1,0 +1,169 @@
+name: One-off public manufacturer document retrieval
+on:
+  push:
+    branches:
+      - public-document-bulk-test-20261201
+    paths:
+      - '.github/workflows/public-document-bulk-test.yml'
+permissions:
+  contents: read
+concurrency:
+  group: public-document-bulk-test-20261201
+  cancel-in-progress: true
+jobs:
+  public-corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Retrieve a bounded, independently chosen public OEM corpus
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures as cf, hashlib, html.parser, json, re, shutil, subprocess, tempfile, time
+          import urllib.request as ur, urllib.error as ue, urllib.parse as up, urllib.robotparser as rp
+          import xml.etree.ElementTree as ET
+          from collections import deque
+          from pathlib import Path
+
+          # General public catalogue roots only. No private lists, credentials, research IDs,
+          # private files, paid APIs, or project-specific source selections.
+          SEEDS = {
+            "www.ti.com": ["https://www.ti.com/"],
+            "www.analog.com": ["https://www.analog.com/en/products.html"],
+            "www.st.com": ["https://www.st.com/en.html"],
+            "sensirion.com": ["https://sensirion.com/products/"],
+            "www.bosch-sensortec.com": ["https://www.bosch-sensortec.com/products/"],
+            "www.rohm.com": ["https://www.rohm.com/products"],
+            "www.vishay.com": ["https://www.vishay.com/"],
+            "www.hamamatsu.com": ["https://www.hamamatsu.com/"],
+            "www.microchip.com": ["https://www.microchip.com/en-us/products"],
+            "www.nxp.com": ["https://www.nxp.com/"],
+            "www.infineon.com": ["https://www.infineon.com/"],
+            "www.omron.com": ["https://www.omron.com/global/en/"]
+          }
+          UA = "PublicCatalogResearch/1.0 (bounded documentation discovery)"
+          MAX_CALLS, MAX_BYTES, MAX_SINGLE = 14, 24000000, 12000000
+          START = time.monotonic()
+          DEADLINE = START + 330
+          class NoRedirect(ur.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kw): return None
+          opener = ur.build_opener(NoRedirect())
+          class Links(html.parser.HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.urls=[]; self.parts=[]; self.hide=0
+              def handle_starttag(self,tag,attrs):
+                  if tag in ('script','style','noscript'): self.hide += 1
+                  if tag=='a':
+                      for k,v in attrs:
+                          if k=='href' and v: self.urls.append(v)
+              def handle_endtag(self,tag):
+                  if tag in ('script','style','noscript'): self.hide=max(0,self.hide-1)
+              def handle_data(self,data):
+                  if not self.hide: self.parts.append(data)
+          model_re = re.compile(r'\b(?=[A-Z0-9_-]{4,25}\b)(?=[A-Z0-9_-]*[A-Z])(?=[A-Z0-9_-]*\d)[A-Z][A-Z0-9_-]{3,24}\b')
+          q_re = re.compile(r'(?<!\w)[+-]?\d+(?:\.\d+)?\s*(?:GHz|MHz|kHz|Hz|mV|V|mA|µA|uA|A|mW|W|µm|um|mm|nm|kPa|MPa|Pa|bar|°C|pF|nF|µF|mL/min|µL/min)\b')
+          def one(host,seeds):
+              result={"host":host,"documents":[],"failures":[],"links":[],"request_count":0,"downloaded_bytes":0}
+              last=0; delay=1; robots=None
+              def okurl(url):
+                  try:
+                      p=up.urlsplit(url)
+                      return p.scheme=="https" and p.hostname==host and p.port in (None,443) and not p.username and not p.password and not p.query and len(url)<1500
+                  except ValueError: return False
+              def get(url,robots_request=False):
+                  nonlocal last
+                  for _ in range(3):
+                      if time.monotonic()>DEADLINE or result["request_count"]>=MAX_CALLS or result["downloaded_bytes"]>=MAX_BYTES:
+                          raise RuntimeError("bounded budget reached")
+                      if not okurl(url): raise RuntimeError("outside allowed public host")
+                      if not robots_request and (robots is None or not robots.can_fetch(UA,url)):
+                          raise RuntimeError("robots disallowed or unavailable")
+                      time.sleep(max(0,delay-(time.monotonic()-last)))
+                      last=time.monotonic();result["request_count"]+=1
+                      try:
+                          with opener.open(ur.Request(url,headers={"User-Agent":UA,"Accept":"text/html,application/pdf,application/xml,text/plain,*/*;q=0.1"}),timeout=12) as response:
+                              budget=min(MAX_SINGLE,MAX_BYTES-result["downloaded_bytes"])
+                              data=response.read(budget+1);result["downloaded_bytes"]+=len(data)
+                              if len(data)>budget: raise RuntimeError("document exceeds byte budget")
+                              return url,response.headers.get("Content-Type",""),data
+                      except ue.HTTPError as e:
+                          if e.code in (301,302,303,307,308) and e.headers.get("Location"):
+                              url=up.urljoin(url,e.headers["Location"]);continue
+                          raise RuntimeError("HTTP "+str(e.code))
+                  raise RuntimeError("redirect bound")
+              try:
+                  _,_,body=get("https://"+host+"/robots.txt",True)
+                  robots=rp.RobotFileParser();robots.parse(body.decode("utf-8","replace").splitlines())
+                  d=robots.crawl_delay(UA) or robots.crawl_delay("*") or 1
+                  if d>15: raise RuntimeError("crawl delay outside bounded test")
+                  delay=max(1,d)
+              except Exception as e:
+                  result["failures"].append({"url":"https://"+host+"/robots.txt","reason":str(e)[:200]})
+                  return result
+              def normalize(base,x):
+                  url=up.urldefrag(up.urljoin(base,x))[0]
+                  return url if okurl(url) else None
+              def score(u):
+                  s=u.lower()
+                  if any(x in s for x in ("privacy","legal","cookie","login","careers","newsroom","cart","search?")):return -1
+                  return (12 if ".pdf" in s else 0)+(7 if any(x in s for x in ("datasheet","data-sheet","technical","catalog","sitemap")) else 0)+(4 if any(x in s for x in ("product","sensor","driver","actuator","pump","valve","semiconductor","opto")) else 0)
+              q=deque(seeds+[(x) for x in (robots.site_maps() or []) if okurl(x)][:2])
+              visited=set()
+              while q and result["request_count"]<MAX_CALLS and time.monotonic()<DEADLINE:
+                  requested=q.popleft()
+                  if requested in visited or not okurl(requested):continue
+                  visited.add(requested)
+                  try:
+                      final,ctype,body=get(requested); digest=hashlib.sha256(body).hexdigest()
+                      doc={"url":final,"source_sha256":digest,"bytes":len(body),"content_type":ctype,"models":[],"quantities":[],"page_count":0}
+                      links=[]; pages=[]
+                      if body.startswith(b"%PDF"):
+                          doc["kind"]="pdf"
+                          if shutil.which("pdftotext"):
+                              with tempfile.TemporaryDirectory() as t:
+                                  f=Path(t)/"source.pdf";f.write_bytes(body)
+                                  s=subprocess.run(["pdftotext","-layout",str(f),"-"],capture_output=True,timeout=25,check=True)
+                                  pages=s.stdout.decode("utf-8","replace").split("\f")
+                      elif "xml" in ctype or final.endswith(".xml"):
+                          doc["kind"]="sitemap"
+                          try:
+                              root=ET.fromstring(body)
+                              links=[el.text for el in root.iter() if el.tag.rsplit("}",1)[-1]=="loc" and el.text]
+                          except ET.ParseError: pass
+                      elif "html" in ctype or body.lstrip().startswith(b"<"):
+                          doc["kind"]="html"
+                          parser=Links();parser.feed(body.decode("utf-8","replace"));links=parser.urls;pages=["\n".join(parser.parts)]
+                      else: doc["kind"]="other"
+                      doc["page_count"]=len(pages)
+                      # Lexical leads only; no whole source documents or full-text redistribution.
+                      for pi,page in enumerate(pages,1):
+                          for li,line in enumerate(page.splitlines(),1):
+                              for m in model_re.finditer(line):
+                                  if len(doc["models"])<300:doc["models"].append([pi,li,m.group(0)])
+                              for m in q_re.finditer(line):
+                                  if len(doc["quantities"])<300:doc["quantities"].append([pi,li,m.group(0)])
+                      result["documents"].append(doc)
+                      candidates=sorted({u for x in links if (u:=normalize(final,x)) and u not in visited and score(u)>0},key=lambda u:(-score(u),u))
+                      result["links"].extend(candidates[:60])
+                      q.extend(candidates[:30])
+                  except Exception as e:
+                      result["failures"].append({"url":requested,"reason":str(e)[:200]})
+              result["links"]=sorted(set(result["links"]))[:500]
+              return result
+          with cf.ThreadPoolExecutor(max_workers=6) as ex:
+              results=list(ex.map(lambda kv:one(*kv),SEEDS.items()))
+          report={"scope":"general public manufacturer catalogues; lexical leads, not verified component claims","seconds":round(time.monotonic()-START,2),"results":results}
+          Path("public-corpus.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
+          summary={"hosts":len(results),"requests":sum(r["request_count"] for r in results),"documents":sum(len(r["documents"]) for r in results),"pdfs":sum(d["kind"]=="pdf" for r in results for d in r["documents"]),"bytes":sum(r["downloaded_bytes"] for r in results),"public_link_leads":sum(len(r["links"]) for r in results),"lexical_model_mentions":sum(len(d["models"]) for r in results for d in r["documents"]),"numeric_mentions":sum(len(d["quantities"]) for r in results for d in r["documents"]),"failures":sum(len(r["failures"]) for r in results),"seconds":report["seconds"],"packet_sha256":hashlib.sha256(Path("public-corpus.json").read_bytes()).hexdigest()}
+          print("PUBLIC_CORPUS_SUMMARY "+json.dumps(summary),flush=True)
+          Path("public-corpus-summary.json").write_text(json.dumps(summary,indent=2))
+          PY
+      - name: Retain public link and factual token leads only
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-corpus-leads
+          path: |
+            public-corpus.json
+            public-corpus-summary.json
+          retention-days: 7
+          if-no-files-found: error
