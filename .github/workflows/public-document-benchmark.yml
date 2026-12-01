@@ -1,0 +1,31 @@
+name: Compare public document extraction
+on:
+  push:
+    branches: [benchmark/public-document-extraction-20261201]
+    paths: ['.github/workflows/public-document-benchmark.yml', 'scripts/public_extract.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Retrieve the two pinned public snapshots
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api /repos/criticalcareresearchny-debug/hardware-discovery-test/actions/artifacts/15328783517/zip > "$RUNNER_TEMP/first.zip"
+          gh api /repos/criticalcareresearchny-debug/hardware-discovery-test/actions/artifacts/15479648956/zip > "$RUNNER_TEMP/repeat.zip"
+      - name: Check the PDF reader
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install poppler-utils
+          fi
+          pdftotext -v
+      - name: Run four matched pairs
+        run: python3 scripts/public_extract.py "$RUNNER_TEMP/first.zip" "$RUNNER_TEMP/repeat.zip"
