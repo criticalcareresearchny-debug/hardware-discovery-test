@@ -1,0 +1,333 @@
+{
+  "source_retrieval": {
+    "repository": "criticalcareresearchny-debug/hardware-discovery-test",
+    "run_id": 46308315540,
+    "repeat_attempt": 2,
+    "repeat_job_id": 142588266202,
+    "first_artifact_id": 15328783517,
+    "first_artifact_sha256": "e0535a67b941359c4af4fc860ed4ece308818c7f840944497a7db5e6790a1e11",
+    "repeat_artifact_id": 15479648956,
+    "repeat_artifact_sha256": "60990875e9eac8337818cbb21f122c529c77592cc3751c6eda8b3567461fd36f"
+  },
+  "calculation": {
+    "commit": "26265b4d0687851c541b0e9e9680750385a88de7",
+    "workflow_run": 46632683224,
+    "successful_attempt": 2,
+    "job": 142591298730,
+    "standard_public_runner": "ubuntu-latest",
+    "first_attempt": "Artifact download returned HTTP 503 before computation.",
+    "benchmark_artifact_id": 15479671697,
+    "benchmark_artifact_sha256": "3948f86083b906ecf662a7da84c4ebc5633e40e9c021058cb91f73414e89a4b6"
+  },
+  "whole_documents": {
+    "all_eight_outputs_identical": true,
+    "available_cpus": 4,
+    "digest_of_document_results": "4373395915ee33171ac7f1b3dabc9520a16ac34903d54278becb341b6d2b928b",
+    "documents": [
+      {
+        "bytes": 27014,
+        "html_table_cells": 0,
+        "kind": "html",
+        "located_mentions_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "normalized_text_sha256": "833a799f9dfbab94f2d0644f0f706e0e2cf5f1c0cbaee92433efb70c377a4fa5",
+        "numeric_unit_mentions": 0,
+        "pages": 1,
+        "source_sha256": "8a8c8b913fa719fb4f0cdcc34d172f28d1bf8082f0ddf44e963931d319f2ceec",
+        "text_characters": 1382,
+        "url": "https://www.arcmedgroup.com/solenoid-operated-micro-pumps-brochure"
+      },
+      {
+        "bytes": 26741,
+        "html_table_cells": 0,
+        "kind": "html",
+        "located_mentions_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "normalized_text_sha256": "4ab722b3334aa47e4d2b55b2d637d6e720448007e78beca546dfa22769a388fb",
+        "numeric_unit_mentions": 0,
+        "pages": 1,
+        "source_sha256": "3c1dcbc50bcd975666ec518bb13ef26679cc36da76aaa8fd5649067dbcacb24b",
+        "text_characters": 1333,
+        "url": "https://www.arcmedgroup.com/erv-brochure"
+      },
+      {
+        "bytes": 26838,
+        "html_table_cells": 0,
+        "kind": "html",
+        "located_mentions_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "normalized_text_sha256": "9acb84c9998a1215f6cdffbb065d95af37f93b30b5ab6f603fd63a889c4210b7",
+        "numeric_unit_mentions": 0,
+        "pages": 1,
+        "source_sha256": "c8d0ee91509007a35c8bf9c987af9c8e984ce2d2a51ed90857e931a933d97e7c",
+        "text_characters": 1391,
+        "url": "https://www.arcmedgroup.com/flow-selection-valves-brochure"
+      },
+      {
+        "bytes": 115980,
+        "html_table_cells": 0,
+        "kind": "html",
+        "located_mentions_sha256": "3c3e3a7ddd0a40f41fcec0e62f104c49a41edf6b7ddb109efc80060c8266762c",
+        "normalized_text_sha256": "69cdc21da8b6a85c7372b16211b759e98523ec1a6b04827bfbc16c0ba312be68",
+        "numeric_unit_mentions": 10,
+        "pages": 1,
+        "source_sha256": "acc8655751b6579443460876250cb6ac7db0de0a91cae5465310c9d1ddc050f2",
+        "text_characters": 6448,
+        "url": "https://www.knauer.net/detection-flow-cells"
+      },
+      {
+        "bytes": 27170,
+        "html_table_cells": 0,
+        "kind": "html",
+        "located_mentions_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "normalized_text_sha256": "9c39cf2d9652d93bb539e7d320ce6d8a6fe2643e68914592e1f8452d9276691a",
+        "numeric_unit_mentions": 0,
+        "pages": 1,
+        "source_sha256": "429619b5800e700cb9b9fa3bc39563a21998bb9d4f5f025960d3a147d3801a40",
+        "text_characters": 1594,
+        "url": "https://www.arcmedgroup.com/solenoid-operated-pinch-valves-brochure"
+      },
+      {
+        "bytes": 149415,
+        "html_table_cells": 0,
+        "kind": "html",
+        "located_mentions_sha256": "678d35ca1db054ea031f6ff3a242a3a301295d38cf5485a38985f4e296ca3fde",
+        "normalized_text_sha256": "e915414d726cf128d9d32d3132d4c4e5bc5c60cddfd620dc686365e19a707787",
+        "numeric_unit_mentions": 10,
+        "pages": 1,
+        "source_sha256": "d1bc2e8062c0a46df84822c34ba0a92513ae277d21ef165edf6c7977367e29e4",
+        "text_characters": 10400,
+        "url": "https://www.arcmedgroup.com/pumps-valves"
+      },
+      {
+        "bytes": 26757,
+        "html_table_cells": 0,
+        "kind": "html",
+        "located_mentions_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "normalized_text_sha256": "4f320820407714b8257e2c2f0a1ecf0c168a535491f188bf9b7aae9e2bb1d29d",
+        "numeric_unit_mentions": 0,
+        "pages": 1,
+        "source_sha256": "f4228783f4ebca9853c44ce9ff4c18b885090a5732b79d4c622aa5904747efdc",
+        "text_characters": 1293,
+        "url": "https://www.arcmedgroup.com/opus-rocker-valve-brochure"
+      },
+      {
+        "bytes": 14353725,
+        "html_table_cells": 0,
+        "kind": "pdf",
+        "located_mentions_sha256": "314a92330189952616d44ffd13184ca3cd16ac787598d8fba8758722fa550299",
+        "normalized_text_sha256": "1ce3be42f5727d4e92a80ca17f046cbdf1af419649c34880954089e110227d19",
+        "numeric_unit_mentions": 1031,
+        "pages": 152,
+        "source_sha256": "1377b0279663cde459826ba7bea84d8eeac97907c9d356eb48a7bdd2bc126bdd",
+        "text_characters": 290316,
+        "url": "https://store.knauer.net/web/content/125384"
+      },
+      {
+        "bytes": 26745,
+        "html_table_cells": 0,
+        "kind": "html",
+        "located_mentions_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "normalized_text_sha256": "20680f46b2aa930911b5f57fc2f006c9bc47f48131cf1dfcf03f63d1ab7ae4e3",
+        "numeric_unit_mentions": 0,
+        "pages": 1,
+        "source_sha256": "791f9240e7e4db130b065bb1dd64f91211655886d5d3ce9f09890595d6b1e084",
+        "text_characters": 1319,
+        "url": "https://www.arcmedgroup.com/maestro-piston-pumps-brochure"
+      },
+      {
+        "bytes": 26640,
+        "html_table_cells": 0,
+        "kind": "html",
+        "located_mentions_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "normalized_text_sha256": "6ba1ad5370373741c08c02c7458a51cdda9ae569d88c6461dfec2d9cff1b3477",
+        "numeric_unit_mentions": 0,
+        "pages": 1,
+        "source_sha256": "f4cc2a5f4767ae8f2f3fbfd7118174943bd8eb3d7667786499a097dc3c6b0730",
+        "text_characters": 1287,
+        "url": "https://www.arcmedgroup.com/isolation-valves-brochure"
+      }
+    ],
+    "elapsed_seconds": {
+      "parallel": [
+        0.597096,
+        0.539297,
+        0.541271,
+        0.538739
+      ],
+      "serial": [
+        0.602792,
+        0.540736,
+        0.528517,
+        0.52967
+      ]
+    },
+    "median_seconds": {
+      "parallel": 0.540284,
+      "serial": 0.535203
+    },
+    "repeat_common_urls": 10,
+    "repeat_identical_extracted_text": 10,
+    "repeat_identical_located_mentions": 10,
+    "repeat_identical_original_bytes": 9,
+    "repeat_retrieval_documents": 10,
+    "repeat_same_skip_outcomes": true,
+    "serial_over_parallel": 0.990595686712914,
+    "skips": {
+      "https://www.knauer.net/Dokumente/mixing_chambers/manuals/V7119-1_Dynamic%20mixing%20chamber_EN.pdf": "SKIPPED_ROBOTS_OR_ROBOTS_UNAVAILABLE",
+      "https://www.knauer.net/Dokumente/overviews_and_systems/azura/brochures/dosing_pumps_product_selection_guide_v7866us.pdf": "SKIPPED_ROBOTS_OR_ROBOTS_UNAVAILABLE"
+    },
+    "timing_scope": "Cached document bytes; parsing and result hashing including process startup and transfer. Retrieval excluded.",
+    "total_mentions": 1051,
+    "total_original_bytes": 14807025,
+    "workers": 4
+  },
+  "page_ranges": {
+    "all_18_outputs_match": true,
+    "artifact_sha256": "e0535a67b941359c4af4fc860ed4ece308818c7f840944497a7db5e6790a1e11",
+    "corpus_pages": 152,
+    "elapsed_seconds": {
+      "four_concurrent_ranges": [
+        0.386191,
+        0.32672,
+        0.332807,
+        0.327103,
+        0.330663,
+        0.330108
+      ],
+      "four_sequential_ranges": [
+        0.517393,
+        0.518673,
+        0.516265,
+        0.521207,
+        0.518107,
+        0.521227
+      ],
+      "one_pdf_process": [
+        0.47848,
+        0.471866,
+        0.492892,
+        0.471816,
+        0.472472,
+        0.473004
+      ]
+    },
+    "file_to_concurrent_speed_ratio": 1.4308678800976435,
+    "median_seconds": {
+      "four_concurrent_ranges": 0.3303855,
+      "four_sequential_ranges": 0.51839,
+      "one_pdf_process": 0.472738
+    },
+    "ordered_page_evidence_sha256": "b0070f6558de79540523baff23f9ef80af2f14c8375025801d8c695d47328c00",
+    "page_groups": [
+      [
+        1,
+        38
+      ],
+      [
+        39,
+        76
+      ],
+      [
+        77,
+        114
+      ],
+      [
+        115,
+        152
+      ]
+    ],
+    "sequential_ranges_to_concurrent_ratio": 1.569045857036704,
+    "source_sha256": "1377b0279663cde459826ba7bea84d8eeac97907c9d356eb48a7bdd2bc126bdd",
+    "source_url": "https://store.knauer.net/web/content/125384",
+    "timing_scope": "Warm pinned local PDF. Poppler calls, per-page layout and normalized text digests, all quantity offsets, input/output transfer, worker startup; excludes network and installation.",
+    "worker_cpu_affinity": 4
+  },
+  "preparation": {
+    "document_classes": {
+      "HTML brochure landing page; linked brochure bytes are outside this evidence record": 7,
+      "HTML product or catalog page": 2,
+      "retained PDF catalog or technical document": 1
+    },
+    "packet_bytes": 232213,
+    "packet_sha256": "1ded065a00251ede58133dca52523fd0c48cee790307e1b244217004c768f68e",
+    "pdf_counts": {
+      "distinct_lexical_identifiers": 918,
+      "identifier_occurrences_near_part_labels": 51,
+      "lexical_identifier_occurrences": 1352,
+      "line_anchored_quantities": 1030
+    },
+    "pdf_sample_identifier_leads": [
+      {
+        "end": 84,
+        "line": 24,
+        "literal": "AG2022",
+        "near_order_or_part_label": true,
+        "page": 21,
+        "start": 78
+      },
+      {
+        "end": 119,
+        "line": 38,
+        "literal": "A09302",
+        "near_order_or_part_label": true,
+        "page": 114,
+        "start": 113
+      },
+      {
+        "end": 119,
+        "line": 39,
+        "literal": "A09322",
+        "near_order_or_part_label": true,
+        "page": 114,
+        "start": 113
+      },
+      {
+        "end": 119,
+        "line": 40,
+        "literal": "A09342",
+        "near_order_or_part_label": true,
+        "page": 114,
+        "start": 113
+      }
+    ],
+    "pdf_sample_quantity_leads": [
+      {
+        "end": 23,
+        "line": 6,
+        "literal": "240 bar",
+        "local_qualifier_terms": [],
+        "page": 7,
+        "start": 16
+      },
+      {
+        "end": 55,
+        "line": 6,
+        "literal": "862 bar",
+        "local_qualifier_terms": [],
+        "page": 7,
+        "start": 48
+      },
+      {
+        "end": 94,
+        "line": 6,
+        "literal": "400 bar",
+        "local_qualifier_terms": [],
+        "page": 7,
+        "start": 87
+      },
+      {
+        "end": 21,
+        "line": 36,
+        "literal": "240 bar",
+        "local_qualifier_terms": [],
+        "page": 7,
+        "start": 14
+      }
+    ],
+    "pdf_source_sha256": "1377b0279663cde459826ba7bea84d8eeac97907c9d356eb48a7bdd2bc126bdd",
+    "pdf_title_excerpt": "Product Selection Guide",
+    "pdf_url": "https://store.knauer.net/web/content/125384",
+    "unavailable_sources": {
+      "https://www.knauer.net/Dokumente/mixing_chambers/manuals/V7119-1_Dynamic%20mixing%20chamber_EN.pdf": "SKIPPED_ROBOTS_OR_ROBOTS_UNAVAILABLE",
+      "https://www.knauer.net/Dokumente/overviews_and_systems/azura/brochures/dosing_pumps_product_selection_guide_v7866us.pdf": "SKIPPED_ROBOTS_OR_ROBOTS_UNAVAILABLE"
+    }
+  }
+}
