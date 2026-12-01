@@ -2,7 +2,7 @@ name: Compare public document extraction
 on:
   push:
     branches: [benchmark/public-document-extraction-20261201]
-    paths: ['.github/workflows/public-document-benchmark.yml', 'scripts/public_extract.py']
+    paths: ['.github/workflows/public-document-benchmark.yml', 'scripts/public_extract.py', 'scripts/public_page_benchmark.py', 'scripts/public_prepare_packet.py']
 permissions:
   contents: read
   actions: read
@@ -29,3 +29,16 @@ jobs:
           pdftotext -v
       - name: Run four matched pairs
         run: python3 scripts/public_extract.py "$RUNNER_TEMP/first.zip" "$RUNNER_TEMP/repeat.zip"
+      - name: Record provisional public document leads
+        run: python3 scripts/public_prepare_packet.py "$RUNNER_TEMP/first.zip"
+      - name: Compare balanced PDF page ranges
+        run: python3 scripts/public_page_benchmark.py "$RUNNER_TEMP/first.zip"
+      - name: Keep the public machine-readable analysis
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-extraction-and-page-benchmark
+          path: |
+            public-preparation.json
+            public-page-benchmark.json
+          retention-days: 7
+          if-no-files-found: error
